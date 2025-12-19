@@ -70,4 +70,70 @@ Yes, you can!
 
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+73: Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+
+## Kubernetes Deployment Guide (Minikube / Kind)
+
+### Prerequisites
+- Docker installed
+- Minikube or Kind installed
+- kubectl installed
+- Ngrok installed (for tunneling)
+
+### Steps
+
+#### 1. Build and Load Docker Image
+**Build the image:**
+```bash
+docker build -t pet-app:latest .
+```
+
+**Load into Cluster:**
+- For **Minikube**:
+  ```bash
+  minikube image load pet-app:latest
+  ```
+- For **Kind**:
+  ```bash
+  kind load docker-image pet-app:latest --name pet-app-cluster
+  ```
+
+#### 2. Deploy to Kubernetes
+Apply the configuration files:
+```bash
+kubectl apply -f k8s/
+```
+*Note: This will create the Deployment, Service, HPA, and Secrets.*
+
+#### 3. Verify Deployment
+Check the status of your pods and services:
+```bash
+kubectl get pods
+kubectl get svc
+kubectl get hpa
+```
+
+#### 4. Expose Application (Ngrok)
+**Tunnel 1: Web Application**
+In one terminal:
+```bash
+# Forward the NodePort service to a local port
+kubectl port-forward service/pet-app-service 30080:80
+```
+In another terminal:
+```bash
+ngrok http 30080
+```
+Copy the provided HTTPS URL.
+
+**Tunnel 2: Kubernetes Dashboard**
+Enable the dashboard (if not already):
+```bash
+minikube dashboard --url
+```
+Or for manual tunneling:
+```bash
+kubectl port-forward -n kubernetes-dashboard service/kubernetes-dashboard 8443:443
+ngrok http 8443
+```
+

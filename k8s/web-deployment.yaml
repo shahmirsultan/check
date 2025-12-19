@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pet-app-deployment
+  labels:
+    app: pet-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pet-app
+  template:
+    metadata:
+      labels:
+        app: pet-app
+    spec:
+      containers:
+      - name: pet-app
+        image: pet-app:latest  # Make sure to load this image into minikube/kind
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        env:
+        - name: VITE_SUPABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: pet-app-secrets
+              key: VITE_SUPABASE_URL
+        - name: VITE_SUPABASE_PUBLISHABLE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: pet-app-secrets
+              key: VITE_SUPABASE_PUBLISHABLE_KEY
+        - name: VITE_SUPABASE_PROJECT_ID
+          valueFrom:
+            secretKeyRef:
+              name: pet-app-secrets
+              key: VITE_SUPABASE_PROJECT_ID
